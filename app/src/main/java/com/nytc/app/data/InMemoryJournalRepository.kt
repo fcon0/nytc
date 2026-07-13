@@ -29,5 +29,7 @@ class InMemoryJournalRepository(
             .also { stored[id] = it }
     }
 
+    fun entry(id: String): JournalEntry? = stored[id]
+
     fun entries(): List<JournalEntry> = stored.values.sortedByDescending { it.updatedAtEpochMillis }
 }

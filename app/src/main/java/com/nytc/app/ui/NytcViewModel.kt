@@ -6,6 +6,7 @@ import com.nytc.app.data.InMemoryJournalRepository
 import com.nytc.app.data.JournalEntry
 import com.nytc.app.data.LocalGuidedProvider
 import com.nytc.app.domain.session.SessionOrchestrator
+import com.nytc.app.domain.session.SessionPhase
 import com.nytc.app.domain.session.SessionSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,8 @@ class NytcViewModel(
     }
 
     fun finishSession() {
+        val existing = mutableState.value
+        if (existing.activeEntry != null && existing.session?.phase == SessionPhase.COMPLETE) return
         val snapshot = orchestrator.finish()
         val entry = repository.save(checkNotNull(snapshot.draft))
         mutableState.value = mutableState.value.copy(
@@ -43,6 +46,10 @@ class NytcViewModel(
             activeEntry = entry,
             entries = repository.entries(),
         )
+    }
+
+    fun openEntry(id: String) {
+        mutableState.value = mutableState.value.copy(activeEntry = repository.entry(id))
     }
 
     fun updateDiary(body: String) {

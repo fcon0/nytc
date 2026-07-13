@@ -41,4 +41,22 @@ class NytcViewModelTest {
         viewModel.updateDiary("Un pomeriggio impegnativo ma soddisfacente.")
         assertEquals("Un pomeriggio impegnativo ma soddisfacente.", viewModel.state.value.entries.single().body)
     }
+
+    @Test
+    fun `finishing an already completed session does not duplicate the archive entry`() = runTest(dispatcher) {
+        var nextId = 0
+        val repository = InMemoryJournalRepository(newId = { "entry-${++nextId}" })
+        val viewModel = NytcViewModel(
+            orchestrator = SessionOrchestrator(LocalGuidedProvider()),
+            repository = repository,
+        )
+        viewModel.startSession("en")
+        advanceUntilIdle()
+        viewModel.sendMessage("Work was intense")
+        advanceUntilIdle()
+        viewModel.finishSession()
+        viewModel.finishSession()
+        assertEquals(1, viewModel.state.value.entries.size)
+        assertEquals("entry-1", viewModel.state.value.entries.single().id)
+    }
 }

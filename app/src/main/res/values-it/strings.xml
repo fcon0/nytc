@@ -1,5 +1,19 @@
 <resources>
     <string name="app_name">NYTC</string>
     <string name="today_title">Oggi</string>
+    <string name="conversation_title">Conversazione</string>
+    <string name="diary_title">Diario</string>
+    <string name="archive_title">Archivio</string>
+    <string name="settings_title">Impostazioni</string>
     <string name="start_conversation">Inizia la conversazione</string>
+    <string name="open_diary">Apri il diario di oggi</string>
+    <string name="message_label">Messaggio</string>
+    <string name="send">Invia</string>
+    <string name="prepare_diary">Prepara il diario</string>
+    <string name="diary_text">Testo del diario</string>
+    <string name="empty_diary">Completa una conversazione per creare il diario di oggi.</string>
+    <string name="archive_heading">Il tuo diario</string>
+    <string name="empty_archive">Le voci completate appariranno qui.</string>
+    <string name="settings_heading">Impostazioni e dati</string>
+    <string name="settings_foundation_note">Calendario, spostamenti, voce e backup cifrato saranno aggiunti nei prossimi incrementi.</string>
 </resources>
