@@ -2,6 +2,7 @@ package com.nytc.app.ui
 
 import com.nytc.app.data.InMemoryJournalRepository
 import com.nytc.app.data.LocalGuidedProvider
+import com.nytc.app.domain.session.ConversationProvider
 import com.nytc.app.domain.session.SessionOrchestrator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -58,5 +60,21 @@ class NytcViewModelTest {
         viewModel.finishSession()
         assertEquals(1, viewModel.state.value.entries.size)
         assertEquals("entry-1", viewModel.state.value.entries.single().id)
+    }
+
+    @Test
+    fun `provider errors can be consumed after presentation`() = runTest(dispatcher) {
+        val provider = ConversationProvider { error("Provider unavailable") }
+        val viewModel = NytcViewModel(
+            orchestrator = SessionOrchestrator(provider),
+            repository = InMemoryJournalRepository(),
+        )
+        viewModel.startSession("en")
+        advanceUntilIdle()
+        viewModel.sendMessage("A long day")
+        advanceUntilIdle()
+        assertEquals("Provider unavailable", viewModel.state.value.error)
+        viewModel.dismissError()
+        assertNull(viewModel.state.value.error)
     }
 }

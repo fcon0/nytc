@@ -37,15 +37,18 @@ class NytcViewModel(
     }
 
     fun finishSession() {
-        val existing = mutableState.value
-        if (existing.activeEntry != null && existing.session?.phase == SessionPhase.COMPLETE) return
-        val snapshot = orchestrator.finish()
-        val entry = repository.save(checkNotNull(snapshot.draft))
-        mutableState.value = mutableState.value.copy(
-            session = snapshot,
-            activeEntry = entry,
-            entries = repository.entries(),
-        )
+        runCatching {
+            val existing = mutableState.value
+            if (existing.activeEntry != null && existing.session?.phase == SessionPhase.COMPLETE) return
+            val snapshot = orchestrator.finish()
+            val entry = repository.save(checkNotNull(snapshot.draft))
+            mutableState.value = mutableState.value.copy(
+                session = snapshot,
+                activeEntry = entry,
+                entries = repository.entries(),
+                error = null,
+            )
+        }.onFailure { mutableState.value = mutableState.value.copy(error = it.message) }
     }
 
     fun openEntry(id: String) {
@@ -53,12 +56,19 @@ class NytcViewModel(
     }
 
     fun updateDiary(body: String) {
-        val active = checkNotNull(mutableState.value.activeEntry)
-        val updated = repository.update(active.id, body)
-        mutableState.value = mutableState.value.copy(
-            activeEntry = updated,
-            entries = repository.entries(),
-        )
+        runCatching {
+            val active = checkNotNull(mutableState.value.activeEntry)
+            val updated = repository.update(active.id, body)
+            mutableState.value = mutableState.value.copy(
+                activeEntry = updated,
+                entries = repository.entries(),
+                error = null,
+            )
+        }.onFailure { mutableState.value = mutableState.value.copy(error = it.message) }
+    }
+
+    fun dismissError() {
+        mutableState.value = mutableState.value.copy(error = null)
     }
 
     private fun launchAction(block: suspend () -> Unit) {
