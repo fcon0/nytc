@@ -1,0 +1,44 @@
+package com.nytc.app.ui
+
+import com.nytc.app.data.InMemoryJournalRepository
+import com.nytc.app.data.LocalGuidedProvider
+import com.nytc.app.domain.session.SessionOrchestrator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class NytcViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `conversation produces an editable archive entry`() = runTest(dispatcher) {
+        val repository = InMemoryJournalRepository(newId = { "entry" })
+        val viewModel = NytcViewModel(
+            orchestrator = SessionOrchestrator(LocalGuidedProvider()),
+            repository = repository,
+        )
+        viewModel.startSession("it")
+        advanceUntilIdle()
+        viewModel.sendMessage("Ho lavorato molto")
+        advanceUntilIdle()
+        viewModel.sendMessage("La riunione del pomeriggio")
+        advanceUntilIdle()
+        viewModel.sendMessage("Ero soddisfatto")
+        advanceUntilIdle()
+        viewModel.finishSession()
+        viewModel.updateDiary("Un pomeriggio impegnativo ma soddisfacente.")
+        assertEquals("Un pomeriggio impegnativo ma soddisfacente.", viewModel.state.value.entries.single().body)
+    }
+}
