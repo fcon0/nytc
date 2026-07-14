@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nytc.app.R
@@ -24,7 +25,11 @@ fun TodayScreen(hasDraft: Boolean, onStart: () -> Unit, onOpenDiary: () -> Unit)
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.today_title), style = MaterialTheme.typography.headlineLarge)
+        Text(
+            text = stringResource(R.string.today_title),
+            modifier = Modifier.testTag("todayTitle"),
+            style = MaterialTheme.typography.headlineLarge,
+        )
         Spacer(Modifier.height(24.dp))
         Button(onClick = onStart) { Text(stringResource(R.string.start_conversation)) }
         if (hasDraft) TextButton(onClick = onOpenDiary) { Text(stringResource(R.string.open_diary)) }

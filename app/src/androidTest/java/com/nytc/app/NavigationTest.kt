@@ -17,15 +17,15 @@ class NavigationTest {
 
     @Test
     fun bottomNavigationReachesPrimaryDestinations() {
-        compose.onNodeWithText("Today").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Conversation").performClick()
+        compose.onNodeWithTag("todayTitle").assertIsDisplayed()
+        compose.onNodeWithTag("nav_CONVERSATION").performClick()
         compose.onNodeWithTag("messageField").assertIsNotEnabled()
         compose.onAllNodesWithText("Prepare diary").assertCountEquals(0)
-        compose.onNodeWithContentDescription("Diary").performClick()
+        compose.onNodeWithTag("nav_DIARY").performClick()
         compose.onNodeWithText("Complete a conversation to create today's diary.").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Archive").performClick()
+        compose.onNodeWithTag("nav_ARCHIVE").performClick()
         compose.onNodeWithText("Your diary").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithTag("nav_SETTINGS").performClick()
         compose.onNodeWithText("Settings and data").assertIsDisplayed()
     }
 }
