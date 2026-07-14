@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,7 +38,6 @@ import com.nytc.app.feature.settings.SettingsScreen
 import com.nytc.app.domain.session.MessageAuthor
 import com.nytc.app.domain.session.SessionPhase
 import com.nytc.app.feature.today.TodayScreen
-import java.util.Locale
 
 private enum class Destination(@param:StringRes val label: Int, val icon: ImageVector) {
     TODAY(R.string.today_title, Icons.Default.Home),
@@ -58,6 +58,7 @@ fun NytcApp(viewModel: NytcViewModel = viewModel()) {
             viewModel.dismissError()
         }
     }
+    val currentLocaleTag = LocalLocale.current.toLanguageTag()
     val activeSession = state.session
     val sessionOpen = activeSession != null && activeSession.phase != SessionPhase.COMPLETE
     Scaffold(
@@ -82,7 +83,7 @@ fun NytcApp(viewModel: NytcViewModel = viewModel()) {
                 Destination.TODAY -> TodayScreen(
                     hasDraft = state.activeEntry != null,
                     onStart = {
-                        viewModel.startSession(Locale.getDefault().toLanguageTag())
+                        viewModel.startSession(currentLocaleTag)
                         destination = Destination.CONVERSATION
                     },
                     onOpenDiary = { destination = Destination.DIARY },
@@ -106,7 +107,14 @@ fun NytcApp(viewModel: NytcViewModel = viewModel()) {
                     viewModel.openEntry(id)
                     destination = Destination.DIARY
                 }
-                Destination.SETTINGS -> SettingsScreen()
+                Destination.SETTINGS -> SettingsScreen(
+                    contextSummary = if (state.context.hasClues) {
+                        state.context.settingsSummary(currentLocaleTag)
+                    } else {
+                        stringResource(R.string.context_not_imported)
+                    },
+                    onImportSampleContext = viewModel::importSampleContext,
+                )
             }
         }
     }

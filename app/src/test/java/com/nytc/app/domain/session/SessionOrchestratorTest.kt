@@ -19,6 +19,19 @@ class SessionOrchestratorTest {
         val snapshot = SessionOrchestrator(provider, now = { 10L }).start("en")
         assertEquals(SessionPhase.RECONSTRUCT, snapshot.phase)
         assertEquals(MessageAuthor.ASSISTANT, snapshot.messages.single().author)
+        assertTrue(snapshot.messages.single().text.contains("Where would you like to start?"))
+    }
+
+    @Test
+    fun `start includes imported context as uncertain clues`() = runTest {
+        val context = SessionContext(
+            calendarEvents = listOf(CalendarEvent("1", "Design review", "16:30", "17:15", "Work")),
+            movementStops = listOf(MovementStop("2", "Brera", "13:05", "14:25")),
+        )
+        val snapshot = SessionOrchestrator(provider, now = { 10L }).start("en", context)
+        assertEquals(context, snapshot.context)
+        assertTrue(snapshot.messages.single().text.contains("clues"))
+        assertTrue(snapshot.messages.single().text.contains("not facts"))
     }
 
     @Test

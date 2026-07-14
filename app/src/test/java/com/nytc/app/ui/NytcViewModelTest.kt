@@ -63,6 +63,18 @@ class NytcViewModelTest {
     }
 
     @Test
+    fun `sample context import is used when starting a session`() = runTest(dispatcher) {
+        val viewModel = NytcViewModel()
+        viewModel.importSampleContext()
+        viewModel.startSession("en")
+        advanceUntilIdle()
+        val state = viewModel.state.value
+        assertEquals(3, state.context.calendarEvents.size)
+        assertEquals(4, state.session?.context?.movementStops?.size)
+        assertEquals(true, state.session?.messages?.single()?.text?.contains("clues"))
+    }
+
+    @Test
     fun `provider errors can be consumed after presentation`() = runTest(dispatcher) {
         val provider = ConversationProvider { error("Provider unavailable") }
         val viewModel = NytcViewModel(

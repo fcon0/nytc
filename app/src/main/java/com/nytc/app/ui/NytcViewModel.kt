@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.nytc.app.data.InMemoryJournalRepository
 import com.nytc.app.data.JournalEntry
 import com.nytc.app.data.LocalGuidedProvider
+import com.nytc.app.data.context.InMemoryContextRepository
+import com.nytc.app.domain.session.SessionContext
 import com.nytc.app.domain.session.SessionOrchestrator
 import com.nytc.app.domain.session.SessionPhase
 import com.nytc.app.domain.session.SessionSnapshot
@@ -17,6 +19,7 @@ data class NytcUiState(
     val session: SessionSnapshot? = null,
     val activeEntry: JournalEntry? = null,
     val entries: List<JournalEntry> = emptyList(),
+    val context: SessionContext = SessionContext(),
     val isWorking: Boolean = false,
     val error: String? = null,
 )
@@ -24,12 +27,20 @@ data class NytcUiState(
 class NytcViewModel(
     private val orchestrator: SessionOrchestrator = SessionOrchestrator(LocalGuidedProvider()),
     private val repository: InMemoryJournalRepository = InMemoryJournalRepository(),
+    private val contextRepository: InMemoryContextRepository = InMemoryContextRepository(),
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(NytcUiState())
+    private val mutableState = MutableStateFlow(NytcUiState(context = contextRepository.activeContext()))
     val state: StateFlow<NytcUiState> = mutableState.asStateFlow()
 
+    fun importSampleContext() {
+        val context = contextRepository.importSampleDay()
+        mutableState.value = mutableState.value.copy(context = context, error = null)
+    }
+
     fun startSession(localeTag: String) = launchAction {
-        mutableState.value = mutableState.value.copy(session = orchestrator.start(localeTag))
+        mutableState.value = mutableState.value.copy(
+            session = orchestrator.start(localeTag, contextRepository.activeContext()),
+        )
     }
 
     fun sendMessage(text: String) = launchAction {

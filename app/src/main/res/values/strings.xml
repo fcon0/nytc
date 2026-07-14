@@ -15,5 +15,8 @@
     <string name="archive_heading">Your diary</string>
     <string name="empty_archive">Your completed entries will appear here.</string>
     <string name="settings_heading">Settings and data</string>
+    <string name="context_import_heading">Day context</string>
+    <string name="context_not_imported">No calendar or movement history has been imported for this session.</string>
+    <string name="import_sample_context">Import sample</string>
     <string name="settings_foundation_note">Calendar, movement context, voice, and encrypted backup will be added in later increments.</string>
 </resources>

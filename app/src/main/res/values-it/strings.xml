@@ -15,5 +15,8 @@
     <string name="archive_heading">Il tuo diario</string>
     <string name="empty_archive">Le voci completate appariranno qui.</string>
     <string name="settings_heading">Impostazioni e dati</string>
+    <string name="context_import_heading">Contesto della giornata</string>
+    <string name="context_not_imported">Nessun calendario o storico spostamenti è stato importato per questa sessione.</string>
+    <string name="import_sample_context">Importa sample</string>
     <string name="settings_foundation_note">Calendario, spostamenti, voce e backup cifrato saranno aggiunti nei prossimi incrementi.</string>
 </resources>

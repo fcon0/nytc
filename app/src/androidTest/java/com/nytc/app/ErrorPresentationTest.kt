@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -28,8 +29,8 @@ class ErrorPresentationTest {
         )
         compose.setContent { NytcTheme { NytcApp(viewModel) } }
         compose.onNodeWithText("Start conversation").performClick()
-        compose.waitUntil { compose.onAllNodesWithText("How did your day go?").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Message").performTextInput("A long day")
+        compose.waitUntil { compose.onAllNodesWithText("Message").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("messageField").performTextInput("A long day")
         compose.onNodeWithContentDescription("Send").performClick()
         compose.waitUntil { compose.onAllNodesWithText("Provider unavailable").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Provider unavailable").assertIsDisplayed()
