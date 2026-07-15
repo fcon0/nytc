@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">NYTC</string>
+    <string name="today_title">Today</string>
+    <string name="conversation_title">Conversation</string>
+    <string name="diary_title">Diary</string>
+    <string name="archive_title">Archive</string>
+    <string name="settings_title">Settings</string>
+    <string name="start_conversation">Start conversation</string>
+    <string name="open_diary">Open today\'s diary</string>
+    <string name="message_label">Message</string>
+    <string name="send">Send</string>
+    <string name="prepare_diary">Prepare diary</string>
+    <string name="diary_text">Diary text</string>
+    <string name="empty_diary">Complete a conversation to create today\'s diary.</string>
+    <string name="archive_heading">Your diary</string>
+    <string name="empty_archive">Your completed entries will appear here.</string>
+    <string name="settings_heading">Settings and data</string>
+    <string name="context_import_heading">Day context</string>
+    <string name="context_not_imported">No calendar or movement history has been imported for this session.</string>
+    <string name="import_sample_context">Import sample</string>
+    <string name="settings_foundation_note">Calendar, movement context, voice, and encrypted backup will be added in later increments.</string>
+</resources>
